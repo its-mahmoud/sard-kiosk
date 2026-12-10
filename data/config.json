@@ -1,0 +1,10 @@
+{
+  "gameSeconds": 45,
+  "gamePairs": 8,
+  "discountPercent": 20,
+  "idleSeconds": 120,
+  "idleWarningSeconds": 20,
+  "couponDisplaySeconds": 60,
+  "campaignId": "sard-kiosk-20-v1",
+  "timezone": "Asia/Jerusalem"
+}

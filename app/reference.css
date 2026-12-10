@@ -1,0 +1,38 @@
+
+    
+    .tatreez-border {
+      background-image: repeating-linear-gradient(90deg, #C9A35D 0px, #C9A35D 8px, transparent 8px, transparent 16px, #40BEC2 16px, #40BEC2 24px, transparent 24px, transparent 32px);
+    }
+    @keyframes gentle-pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.02); opacity: 0.94; }
+    }
+    .cta-pulse {
+      animation: gentle-pulse 2.6s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cta-pulse { animation: none; }
+    }
+  
+
+    
+    .tatreez-border {
+      background-image: repeating-linear-gradient(
+        90deg,
+        #C9A35D 0px,
+        #C9A35D 6px,
+        transparent 6px,
+        transparent 14px,
+        #40BEC2 14px,
+        #40BEC2 20px,
+        transparent 20px,
+        transparent 28px
+      );
+    }
+  
+
+    
+    .tatreez-border {
+      background-image: repeating-linear-gradient(90deg, #C9A35D 0px, #C9A35D 6px, transparent 6px, transparent 14px, #40BEC2 14px, #40BEC2 20px, transparent 20px, transparent 28px);
+    }
+  
