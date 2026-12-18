@@ -1,6 +1,8 @@
 import { mkdir, readFile, writeFile, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { storageConfig } from "./storage-config";
+import { redisTransaction, type Scope } from "./redis-store";
 import type { GameSession } from "./game";
 import type { CouponView } from "./types";
 export type CouponRecord = CouponView & {
@@ -17,10 +19,15 @@ export type Store = {
   hashSalt: string;
   authAttempts: Record<string, { count: number; until: number }>;
 };
-/** A single local Node server with a persistent disk; atomic rename + cross-process lock. */
+/** Operations must be safe to retry if another request commits first. */
 export async function transaction<T>(
   operation: (store: Store) => T | Promise<T>,
+  scope: Scope = { rewards: true },
 ): Promise<T> {
+  const config = storageConfig();
+  if (config.mode === "redis")
+    return redisTransaction(config, scope, operation);
+  if (config.mode !== "local") throw new Error("STORE_NOT_CONFIGURED");
   const dir = process.env.SARD_DATA_DIR || path.join(process.cwd(), "runtime");
   await mkdir(dir, { recursive: true, mode: 0o700 });
   const lock = path.join(dir, ".lock");

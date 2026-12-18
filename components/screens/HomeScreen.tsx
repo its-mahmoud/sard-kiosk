@@ -242,9 +242,13 @@ export default function HomeScreen({ ui }: { ui: ScreenUI }) {
               <span className="text-gold">{ui.t("خصم ٢٠٪")}</span>
             </h2>
             <p className="text-xl text-ivory leading-relaxed max-w-[40ch]">
-              {ui.t(
-                "طابق قطع شوكولاتة سارد قبل انتهاء الوقت واحصل على قسيمة خصم فورية تستخدمها عند الكاشير.",
-              )}
+              {ui.demo
+                ? ui.t(
+                    "طابق الشوكولاتة خلال ٤٥ ثانية وجرّب قسيمة الخصم دون صرفها.",
+                  )
+                : ui.t(
+                    "طابق قطع شوكولاتة سارد قبل انتهاء الوقت واحصل على قسيمة خصم فورية تستخدمها عند الكاشير.",
+                  )}
             </p>
             <div className="pt-3">
               <button

@@ -37,6 +37,7 @@ export type Product = {
   imageStatus: "original" | "collection-placeholder";
 };
 export interface ScreenUI {
+  demo: boolean;
   t: (text: string) => string;
   action: (action: string) => void;
   slot: (slot: string) => ReactNode;

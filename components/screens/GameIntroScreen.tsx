@@ -114,7 +114,7 @@ export default function GameIntroScreen({ ui }: { ui: ScreenUI }) {
               {ui.t("٢٠٪")}
             </span>
             <span className="font-title text-title-md mt-2">
-              {ui.t("خصم عند الكاشير")}
+              {ui.demo ? ui.t("قسيمة تجريبية") : ui.t("خصم عند الكاشير")}
             </span>
           </div>
         </section>
@@ -238,7 +238,9 @@ export default function GameIntroScreen({ ui }: { ui: ScreenUI }) {
             <span>{ui.t("ابدأ اللعبة")}</span>
           </button>
           <span className="font-body text-body-md text-cocoa">
-            {ui.t("تطبق شروط الحملة • قسيمة واحدة لكل عميل")}
+            {ui.demo
+              ? ui.t("نسخة تجريبية • القسيمة غير قابلة للصرف")
+              : ui.t("تطبق شروط الحملة • قسيمة واحدة لكل عميل")}
           </span>
         </div>
       </main>

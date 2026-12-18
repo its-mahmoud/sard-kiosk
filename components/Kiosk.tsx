@@ -2,6 +2,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type InputHTMLAttributes,
@@ -18,7 +19,8 @@ import type {
 import config from "@/data/config.json";
 import { labels, products, productById, recommend } from "@/lib/catalog";
 import { translate, number } from "@/lib/i18n";
-import { normalizePhone, validName } from "@/lib/validation";
+import { createGame, flip, gameView, type GameSession } from "@/lib/game-rules";
+import { maskPhone, normalizePhone, validName } from "@/lib/validation";
 import { Icon } from "./Icon";
 import { Modal } from "./Modal";
 import { Keyboard } from "./Keyboard";
@@ -64,6 +66,8 @@ const protectedScreens = new Set([
   "coupon",
 ]);
 const errorKeys: Record<string, string> = {
+  STORE_NOT_CONFIGURED: "إعدادات تخزين اللعبة غير مكتملة.",
+  SERVER_ERROR: "تعذّر حفظ الجولة على الخادم. حاول مرة أخرى.",
   INVALID_NAME: "اكتب اسماً صحيحاً من حرفين على الأقل.",
   INVALID_PHONE: "اكتب رقم جوال صحيحاً: 05xxxxxxxx أو +970/+972.",
   ALREADY_CLAIMED: "تم استلام قسيمة لهذا الرقم ضمن الحملة مسبقاً.",
@@ -106,7 +110,13 @@ function ResultConfetti({ burst = false }: { burst?: boolean }) {
   );
 }
 
-export default function Kiosk() {
+export default function Kiosk({ demo }: { demo: boolean }) {
+  // Preview rounds never touch the server or authorize a real reward.
+  const preview = useRef<GameSession | null>(null);
+  const clearRound = useCallback(() => {
+    preview.current = null;
+    if (!demo) void fetch("/api/game", { method: "DELETE" }).catch(() => {});
+  }, [demo]);
   const [screen, setScreen] = useState<Screen>("attract");
   const [lang, setLang] = useState<Lang>("ar");
   const [category, setCategory] = useState("all");
@@ -122,6 +132,17 @@ export default function Kiosk() {
   const resultTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const resultLock = useRef<string | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const stage = stageRef.current!;
+    const update = () => {
+      const ratio = Math.min(1, stage.clientWidth / 1080);
+      stage.style.setProperty("--kiosk-scale", String(ratio || 1));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
   const resultOverlayRef = useRef<HTMLDivElement>(null);
   const [remaining, setRemaining] = useState(config.gameSeconds);
   const [coupon, setCoupon] = useState<CouponView | null>(null);
@@ -220,8 +241,8 @@ export default function Kiosk() {
     setLang("ar");
     navigation.current = [];
     navigate("attract", undefined, true);
-    void fetch("/api/game", { method: "DELETE" }).catch(() => {});
-  }, [navigate]);
+    clearRound();
+  }, [navigate, clearRound]);
   useEffect(() => {
     const [hash, id] = window.location.hash.slice(1).split("/");
     if (hash in screens && !protectedScreens.has(hash))
@@ -338,6 +359,10 @@ export default function Kiosk() {
       );
       setRemaining(seconds);
       if (!seconds && !timerCheck.current && !busyRef.current) {
+        if (preview.current) {
+          applyGame(gameView(preview.current));
+          return;
+        }
         timerCheck.current = true;
         const generation = epoch.current;
         void fetch("/api/game")
@@ -351,7 +376,7 @@ export default function Kiosk() {
             if (epoch.current !== generation || activeScreen.current !== "game")
               return;
             navigate("game-over");
-            setNotice("تعذّر الاتصال بالخادم المحلي. حاول مرة أخرى.");
+            setNotice("تعذّر الاتصال بالخادم. حاول مرة أخرى.");
           })
           .finally(() => {
             timerCheck.current = false;
@@ -399,7 +424,13 @@ export default function Kiosk() {
     setBusy(true);
     const generation = epoch.current;
     try {
-      const view = await request<GameView>("/api/game", { action: "start" });
+      if (demo)
+        preview.current = createGame("demo-" + Date.now(), (limit) =>
+          Math.floor(Math.random() * limit),
+        );
+      const view = preview.current
+        ? gameView(preview.current)
+        : await request<GameView>("/api/game", { action: "start" });
       if (generation !== epoch.current) return;
       revealedFaces.current = {};
       setGame(view);
@@ -407,8 +438,11 @@ export default function Kiosk() {
       clientDeadline.current = Date.now() + view.remainingMs;
       setRemaining(config.gameSeconds);
       navigate("game");
-    } catch {
-      setNotice("تعذّر الاتصال بالخادم المحلي. حاول مرة أخرى.");
+    } catch (error) {
+      setNotice(
+        errorKeys[(error as Error).message] ||
+          "تعذّر الاتصال بالخادم. حاول مرة أخرى.",
+      );
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -428,14 +462,16 @@ export default function Kiosk() {
     setBusy(true);
     const generation = epoch.current;
     try {
-      const view = await request<GameView>("/api/game", {
-        action: "flip",
-        index,
-      });
+      const view = preview.current
+        ? flip(preview.current, index)
+        : await request<GameView>("/api/game", { action: "flip", index });
       if (generation === epoch.current && activeScreen.current === "game")
         applyGame(view);
-    } catch {
-      setNotice("تعذّر الاتصال بالخادم المحلي. حاول مرة أخرى.");
+    } catch (error) {
+      setNotice(
+        errorKeys[(error as Error).message] ||
+          "تعذّر الاتصال بالخادم. حاول مرة أخرى.",
+      );
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -458,11 +494,19 @@ export default function Kiosk() {
     setBusy(true);
     const generation = epoch.current;
     try {
-      const result = await request<CouponView>("/api/coupons", {
-        name,
-        phone,
-        consent,
-      });
+      const result: CouponView = demo
+        ? {
+            code: "DEMO-20",
+            maskedPhone: maskPhone(normalizePhone(phone)!),
+            discount: config.discountPercent,
+            expiresAt: "",
+            redeemedAt: null,
+          }
+        : await request<CouponView>("/api/coupons", {
+            name,
+            phone,
+            consent,
+          });
       if (generation !== epoch.current) return;
       setCoupon(result);
       setName("");
@@ -537,7 +581,7 @@ export default function Kiosk() {
         setGame(null);
         revealedFaces.current = {};
         navigation.current = [];
-        void fetch("/api/game", { method: "DELETE" }).catch(() => {});
+        clearRound();
       }
       navigate(target as Screen);
       return;
@@ -653,6 +697,7 @@ export default function Kiosk() {
   }
   const timer = "00:" + String(remaining).padStart(2, "0");
   const ui: ScreenUI = {
+    demo,
     t,
     action,
     category,
@@ -713,9 +758,7 @@ export default function Kiosk() {
           t("مطابقة") + " " + number(best.score, lang) + "% " + t("لذوقك"),
         timer,
         pairs:
-          number((game?.matched.length || 0) / 2, lang) +
-          " / " +
-          number(8, lang),
+          number((game?.matched.length || 0) / 2, lang) + "/" + number(8, lang),
         progress: ((game?.matched.length || 0) / 16) * 100 + "%",
         "remaining-pairs":
           number(8 - (game?.matched.length || 0) / 2, lang) +
@@ -1035,7 +1078,7 @@ export default function Kiosk() {
                   setGame(null);
                   revealedFaces.current = {};
                   navigate("home");
-                  void fetch("/api/game", { method: "DELETE" });
+                  clearRound();
                 }
               }}
             >

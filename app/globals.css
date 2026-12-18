@@ -269,123 +269,310 @@
   border-radius: 16px;
   box-shadow: 0 8px 24px #0003;
 }
-@media (min-width: 700px) {
-  [data-screen="game"] {
-    max-width: 1080px;
-  }
-  [data-screen="game"] .game-board {
-    max-width: min(100%, calc(100dvh - 320px));
-    width: 100%;
-    margin: auto;
-  }
+/* Keep the kiosk's 1080px canvas and grid on narrow screens. Zoom participates
+   in layout, so long catalog pages still scroll to their actual bottom. */
+.kiosk-stage .reference-screen {
+  zoom: var(--kiosk-scale, 1);
+  min-height: calc(100dvh / var(--kiosk-scale, 1));
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.kiosk-stage [data-screen="game"] .game-board {
+  width: 100%;
+  margin: auto;
+  max-width: clamp(360px, calc(100dvh / var(--kiosk-scale, 1) - 460px), 100%);
 }
 @media (max-width: 760px) {
-  .reference-screen > header {
-    padding: 20px;
+  /* Compensate for the smaller physical size without stacking the columns. */
+  .reference-screen {
+    font-size: 26px;
+  }
+  .reference-screen
+    :is(.text-xs, .text-sm, .text-base, .text-label-sm, .text-body-md) {
+    font-size: 25px;
+    line-height: 1.32;
+  }
+  .reference-screen
+    :is(.text-lg, .text-xl, .text-label-lg, .text-title-md, .text-body-lg) {
+    font-size: 29px;
+    line-height: 1.32;
+  }
+  .reference-screen :is(.text-title-lg, .text-2xl) {
+    font-size: 33px;
+    line-height: 1.3;
+  }
+  .reference-screen :is(header, main, footer) button.h-14,
+  .reference-screen header [role="group"] {
+    height: 90px;
+  }
+  .reference-screen button.w-14,
+  .reference-screen header [role="group"] button {
+    min-width: 84px;
+  }
+  .reference-screen :is(button.h-16, button.h-20, button.h-24, input.h-16) {
+    min-height: 108px;
+  }
+  .reference-screen header {
+    gap: 14px;
+    padding-inline: 32px;
+  }
+  .reference-screen header button {
+    padding-inline: 16px;
+  }
+  .reference-screen header .text-title-lg {
+    font-size: 28px;
+  }
+  [data-screen="game"] header > div:last-child {
+    height: auto;
+    min-height: 84px;
+    padding-block: 10px;
+    text-align: center;
+  }
+  [data-screen="game"] header > div:last-child .text-title-md {
+    font-size: 25px;
+  }
+  [dir="ltr"] [data-screen="home"] main > section:first-child .border-t {
     flex-wrap: wrap;
+    gap: 12px;
+  }
+  [dir="ltr"] [data-screen="home"] [data-action="go:taste"] > div:last-child {
     gap: 16px;
   }
   .reference-screen > main {
-    padding: 24px 20px;
-    gap: 24px;
+    padding-inline: 32px;
   }
-  .reference-screen .grid-cols-12 {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+  [data-screen="home"] main {
+    justify-content: center;
   }
-  .reference-screen .grid-cols-12 > [class*="col-span-"] {
-    grid-column: span 12;
+  [data-screen="home"] .w-48 {
+    width: 142px;
+    height: 142px;
   }
-  .reference-screen [class*="min-h-["] {
-    min-height: 0;
+  [data-screen="home"] :is(.p-9, .p-10, .p-8) {
+    padding: 26px;
   }
-  .reference-screen .grid-cols-3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  [data-screen="home"] #hero-title {
+    font-size: 62px;
   }
-  .reference-screen .grid-cols-2 {
-    grid-template-columns: 1fr;
+  [data-screen="home"] .text-5xl {
+    font-size: 46px;
+    line-height: 1.25;
   }
-  .reference-screen .text-display-lg,
-  .reference-screen .text-\[64px\] {
-    font-size: 40px;
-    line-height: 1.35;
+  [data-screen="game"] main {
+    justify-content: center;
+    gap: clamp(36px, 3dvh, 64px);
   }
-  .reference-screen .text-headline-lg,
-  .reference-screen .text-5xl {
-    font-size: 32px;
-    line-height: 1.4;
+  .kiosk-stage [data-screen="game"] .game-board {
+    margin-block: 0;
+    max-width: min(
+      100%,
+      max(550px, calc(100dvh / var(--kiosk-scale, 1) - 620px))
+    );
   }
-  .reference-screen .text-headline-md,
-  .reference-screen .text-4xl {
-    font-size: 28px;
-    line-height: 1.4;
-  }
-  .reference-screen .p-9,
-  .reference-screen .p-10,
-  .reference-screen .p-12 {
-    padding: 24px;
-  }
-  .reference-screen main > section.flex,
-  .reference-screen main > section > div.flex.items-start,
-  .reference-screen main > section > div.flex.items-center,
-  .reference-screen footer {
-    flex-wrap: wrap;
-    gap: 20px;
-  }
-  .reference-screen main > section > div.flex.items-start > .w-48 {
-    width: 120px;
-    height: 120px;
-  }
-  .reference-screen .type-card {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-  }
-  .reference-screen .type-card > div:first-child {
-    height: 150px;
-    width: 100%;
-  }
-  .reference-screen .type-card > div:nth-child(2) {
-    flex: 1;
-  }
-  .reference-screen .flavor-tile {
-    padding: 16px 10px;
-  }
-  .reference-screen .flavor-tile .w-32 {
-    width: 100px;
-    height: 100px;
-  }
-  .reference-screen [data-action^="product:"] {
-    flex-wrap: wrap;
-  }
-  .reference-screen main > section:first-child img {
-    max-height: 500px;
-  }
-  .game-board {
-    gap: 10px;
+  [data-screen="game"] :is(#timer-display, #pairs-display) {
+    font-size: 52px;
+    line-height: 1.1;
   }
   .game-label {
-    font-size: 13px;
-    padding: 4px;
-  }
-  .game-tile {
-    border-radius: 14px;
+    font-size: 26px;
+    line-height: 1.15;
+    padding: 8px 4px;
   }
   .game-card-back > img {
-    width: 40px;
-    height: 40px;
-  }
-  .keypad {
-    padding: 16px;
-  }
-  .key-grid {
-    gap: 6px;
+    width: 40%;
+    height: auto;
   }
   .key-grid button {
-    min-width: 38px;
-    min-height: 52px;
+    flex-basis: 9%;
+    min-width: 90px;
+    min-height: 108px;
+    font-size: 40px;
   }
-  .reference-screen header [role="group"] {
-    margin-inline-start: auto;
+  .keypad :is(.primary-button, .secondary-button) {
+    min-height: 96px;
+    font-size: 30px;
+  }
+  .reference-screen input[type="checkbox"] {
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+  }
+  .reference-screen input:not([type="checkbox"]) {
+    font-size: 42px;
+    min-width: 0;
+    width: 100%;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .reference-screen main :is(.text-body-md, .text-label-sm) {
+    font-size: 29px;
+  }
+  .reference-screen main :is(.text-body-lg, .text-title-md, .text-label-lg) {
+    font-size: 32px;
+  }
+  .reference-screen header [role="group"] button {
+    font-size: 29px;
+  }
+  .reference-screen main :is(button.h-16, button.h-20, button.h-24) {
+    min-height: 120px;
+  }
+  .reference-screen :is(.text-headline-md, .text-4xl) {
+    font-size: 39px;
+    line-height: 1.25;
+  }
+  [data-screen="attract"] main > section:first-child {
+    flex: 0 1 auto;
+    min-height: min(calc(47dvh / var(--kiosk-scale, 1)), 1160px);
+  }
+  [data-screen="attract"] main > section:first-child img {
+    position: absolute;
+    inset: 0;
+  }
+  [data-screen="attract"] main h1 {
+    font-size: 78px;
+    line-height: 1.3;
+  }
+  [data-screen="home"] main {
+    justify-content: space-evenly;
+  }
+  [data-screen="home"] main :is(.text-base, .text-lg, .text-xl) {
+    font-size: 31px;
+    line-height: 1.35;
+  }
+  [data-screen="home"] main > section:first-child .text-sm {
+    font-size: 23px;
+  }
+  [data-screen="types"] .type-card > div:first-child {
+    height: clamp(224px, calc(17dvh / var(--kiosk-scale, 1)), 400px);
+  }
+  [data-screen="flavors"] .flavor-tile .w-32 {
+    width: clamp(136px, calc(10dvh / var(--kiosk-scale, 1)), 218px);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  [data-screen="game-intro"] main,
+  [data-screen="victory"] main,
+  [data-screen="claim"] main,
+  [data-screen="coupon"] main,
+  [data-screen="game-over"] main {
+    justify-content: space-evenly;
+  }
+  [data-screen="game-intro"] main > section:first-child,
+  [data-screen="game-intro"] main > section:nth-child(2) > div {
+    padding-block: 60px;
+  }
+  [data-screen="game-intro"] main .text-body-md {
+    font-size: 32px;
+  }
+  [data-screen="game"] main > section:first-child {
+    padding-block: 46px;
+  }
+  [data-screen="game"] main > section:first-child .w-14 {
+    display: none;
+  }
+  [data-screen="game"] main > section:first-child > div {
+    justify-content: center;
+    text-align: center;
+  }
+  [data-screen="game"] :is(#timer-display, #pairs-display) {
+    font-size: 68px;
+  }
+
+  [data-screen="game"] main {
+    gap: clamp(30px, calc(3dvh / var(--kiosk-scale, 1)), 70px);
+  }
+  [data-screen="game"] footer {
+    flex-direction: column;
+    padding-block: 32px;
+    gap: 10px;
+  }
+  [data-screen="game"] .game-tile {
+    aspect-ratio: 5 / 6;
+  }
+  [data-screen="game"] .game-card-front > img {
+    position: absolute;
+    inset: 0;
+  }
+  .kiosk-stage [data-screen="game"] .game-board {
+    max-width: min(
+      100%,
+      max(530px, calc((100dvh / var(--kiosk-scale, 1) - 780px) / 1.2))
+    );
+  }
+  .kiosk-stage [data-screen="coupon"] p[dir="ltr"] {
+    font-size: 36px;
+  }
+  [data-screen="coupon"] main > section:nth-child(2) {
+    padding-bottom: 40px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  /* Keep all 16 touch targets visible when the phone is held sideways. */
+  .kiosk-stage [data-screen="game"] {
+    display: grid;
+    grid-template-columns: 1fr min(
+        52%,
+        calc(100dvh / var(--kiosk-scale, 1) - 32px)
+      );
+    grid-template-rows: auto 1fr auto;
+    align-items: center;
+    gap: 12px 28px;
+    padding: 16px 24px;
+  }
+  [data-screen="game"] > .tatreez-border {
+    display: none;
+  }
+  [data-screen="game"] > header {
+    padding: 0;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+  }
+  [data-screen="game"] > header > :not(:first-child) {
+    display: none;
+  }
+  [data-screen="game"] main {
+    display: contents;
+  }
+  [data-screen="game"] main > section:first-child {
+    grid-column: 1;
+    padding: 16px;
+    gap: 16px;
+  }
+  [data-screen="game"] main > section:first-child > div {
+    grid-column: span 6;
+  }
+  [data-screen="game"] main > section:first-child > div:last-child {
+    grid-column: span 12;
+  }
+  [data-screen="game"] footer {
+    padding: 12px;
+    display: block;
+    grid-column: 1;
+  }
+  .kiosk-stage [data-screen="game"] .game-board {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    gap: 10px;
+    max-width: 100%;
+  }
+  [data-screen="game"]
+    :is(.game-label, .text-label-sm, .text-label-lg, .text-body-md) {
+    font-size: 20px;
+  }
+  [data-screen="game"] :is(#timer-display, #pairs-display) {
+    font-size: 36px;
+  }
+  [data-screen="game"] .game-label {
+    font-size: 16px;
+    padding: 3px;
+  }
+  [data-screen="game"] .game-check {
+    padding: 2px;
+    font-size: 16px;
+    top: 2px;
+    right: 2px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -414,11 +601,6 @@ img.brightness-0.invert,
 .game-card-back > img {
   filter: grayscale(1) invert(1) contrast(2);
   mix-blend-mode: screen;
-}
-@media (min-width: 700px) {
-  [data-screen="game"] .game-board {
-    max-width: max(360px, min(100%, calc(100dvh - 440px)));
-  }
 }
 img.brightness-0:not(.invert) {
   filter: grayscale(1) contrast(2);

@@ -1,4 +1,32 @@
 {
+  "طابق الشوكولاتة خلال ٤٥ ثانية وجرّب قسيمة الخصم دون صرفها.": {
+    "en": "Match the chocolates in 45 seconds to preview a demo coupon.",
+    "es": "Encuentra las parejas en 45 segundos y prueba un cupón de demostración."
+  },
+  "نسخة تجريبية • القسيمة غير قابلة للصرف": {
+    "en": "Demo • Coupon cannot be redeemed",
+    "es": "Demostración • Cupón no canjeable"
+  },
+  "استخدم بيانات تجريبية. لن تُرسل إلى الخادم.": {
+    "en": "Use sample details. They stay on this device.",
+    "es": "Usa datos de prueba. No se enviarán al servidor."
+  },
+  "معاينة القسيمة": {
+    "en": "Coupon preview",
+    "es": "Vista previa del cupón"
+  },
+  "قسيمة تجريبية": {
+    "en": "Demo coupon",
+    "es": "Cupón de prueba"
+  },
+  "إعدادات تخزين اللعبة غير مكتملة.": {
+    "en": "Game storage settings are incomplete.",
+    "es": "Falta configurar el almacenamiento del juego."
+  },
+  "تعذّر حفظ الجولة على الخادم. حاول مرة أخرى.": {
+    "en": "Could not save the round. Please try again.",
+    "es": "No se pudo guardar la partida. Inténtalo de nuevo."
+  },
   "سارد للشوكولاتة": {
     "en": "Sard Chocolate",
     "es": "Chocolate Sard"
@@ -1295,9 +1323,9 @@
     "en": "Keep exploring",
     "es": "Seguir explorando"
   },
-  "تعذّر الاتصال بالخادم المحلي. حاول مرة أخرى.": {
-    "en": "Cannot reach the local server. Please try again.",
-    "es": "No se puede conectar al servidor local. Inténtalo de nuevo."
+  "تعذّر الاتصال بالخادم. حاول مرة أخرى.": {
+    "en": "Cannot reach the server. Please try again.",
+    "es": "No se puede conectar al servidor. Inténtalo de nuevo."
   },
   "حدث خطأ أثناء الحفظ. حاول مرة أخرى.": {
     "en": "Could not save. Please try again.",

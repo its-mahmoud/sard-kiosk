@@ -188,10 +188,14 @@ export default function VictoryScreen({ ui }: { ui: ScreenUI }) {
             onClick={() => ui.action("go:claim")}
           >
             <Icon name="redeem" className="text-headline-md" />
-            <span>{ui.t("استلم جائزتك")}</span>
+            <span>
+              {ui.demo ? ui.t("معاينة القسيمة") : ui.t("استلم جائزتك")}
+            </span>
           </button>
           <span className="font-body text-body-md text-cocoa">
-            {ui.t("خطوة واحدة سريعة لتفعيل خصمك عند الكاشير")}
+            {ui.demo
+              ? ui.t("نسخة تجريبية • القسيمة غير قابلة للصرف")
+              : ui.t("خطوة واحدة سريعة لتفعيل خصمك عند الكاشير")}
           </span>
         </section>
       </main>

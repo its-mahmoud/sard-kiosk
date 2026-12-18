@@ -3,7 +3,8 @@ import { useState } from "react";
 import type { CouponView } from "@/lib/types";
 const errors: Record<string, string> = {
   CASHIER_NOT_CONFIGURED:
-    "اضبط SARD_CASHIER_PIN في .env.local لتفعيل صفحة الكاشير.",
+    "اضبط SARD_CASHIER_PIN في إعدادات الخادم لتفعيل صفحة الكاشير.",
+  STORE_NOT_CONFIGURED: "يلزم ربط مخزن القسائم قبل الاستخدام.",
   INVALID_PIN: "رمز الدخول غير صحيح.",
   NOT_FOUND: "لم نعثر على قسيمة بهذا الرقم أو الرمز.",
   REDEEMED: "القسيمة مستخدمة مسبقاً.",

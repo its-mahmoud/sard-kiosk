@@ -1,15 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { transaction } from "@/lib/store";
 import { flip, gameView, newGame } from "@/lib/game";
-import { apiError, isSameOrigin, readBody } from "@/lib/http";
+import { apiError, gameIdFromCookie, isSameOrigin, readBody } from "@/lib/http";
 export const runtime = "nodejs";
 export async function GET(req: NextRequest) {
+  const gameId = gameIdFromCookie(req.cookies.get("sard-game")?.value);
   try {
-    const result = await transaction((db) => {
-      const game = db.games[req.cookies.get("sard-game")?.value || ""];
-      return game ? gameView(game) : null;
-    });
-    return NextResponse.json(result ?? { error: "NO_GAME" }, {
+    const result =
+      gameId &&
+      (await transaction(
+        (db) => {
+          const game = db.games[gameId];
+          return game ? gameView(game) : null;
+        },
+        { gameId },
+      ));
+    return NextResponse.json(result || { error: "NO_GAME" }, {
       status: result ? 200 : 404,
     });
   } catch (e) {
@@ -19,16 +25,25 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   if (!isSameOrigin(req))
     return NextResponse.json({ error: "ORIGIN" }, { status: 403 });
+  const gameId = gameIdFromCookie(req.cookies.get("sard-game")?.value);
   try {
     const body = await readBody(req);
     if (body.action === "start") {
-      const view = await transaction((db) => {
-        const prior = req.cookies.get("sard-game")?.value;
-        if (prior) delete db.games[prior];
-        const game = newGame();
-        db.games[game.id] = game;
-        return gameView(game);
-      });
+      const game = newGame();
+      if (gameId)
+        await transaction(
+          (db) => {
+            delete db.games[gameId];
+          },
+          { gameId },
+        );
+      const view = await transaction(
+        (db) => {
+          db.games[game.id] = game;
+          return gameView(game);
+        },
+        { gameId: game.id },
+      );
       const response = NextResponse.json(view);
       response.cookies.set("sard-game", view.id, {
         httpOnly: true,
@@ -40,11 +55,15 @@ export async function POST(req: NextRequest) {
       return response;
     }
     if (body.action === "flip") {
-      const view = await transaction((db) => {
-        const game = db.games[req.cookies.get("sard-game")?.value || ""];
-        if (!game) throw new Error("WIN_REQUIRED");
-        return flip(game, body.index);
-      });
+      if (!gameId) throw new Error("WIN_REQUIRED");
+      const view = await transaction(
+        (db) => {
+          const game = db.games[gameId];
+          if (!game) throw new Error("WIN_REQUIRED");
+          return flip(game, body.index);
+        },
+        { gameId },
+      );
       return NextResponse.json(view);
     }
     return NextResponse.json({ error: "INVALID_INPUT" }, { status: 400 });
@@ -55,10 +74,15 @@ export async function POST(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   if (!isSameOrigin(req))
     return NextResponse.json({ error: "ORIGIN" }, { status: 403 });
+  const gameId = gameIdFromCookie(req.cookies.get("sard-game")?.value);
   try {
-    await transaction((db) => {
-      delete db.games[req.cookies.get("sard-game")?.value || ""];
-    });
+    if (gameId)
+      await transaction(
+        (db) => {
+          delete db.games[gameId];
+        },
+        { gameId },
+      );
     const response = NextResponse.json({ ok: true });
     response.cookies.delete("sard-game");
     return response;

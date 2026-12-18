@@ -74,13 +74,17 @@ export default function CouponScreen({ ui }: { ui: ScreenUI }) {
         <section className="text-center flex flex-col items-center gap-3">
           <span className="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-turquoise-soft text-deep-teal font-label text-label-lg">
             <Icon name="check_circle" className="text-title-md" />
-            <span>{ui.t("تم تفعيل قسيمتك بنجاح")}</span>
+            <span>
+              {ui.demo ? ui.t("معاينة القسيمة") : ui.t("تم تفعيل قسيمتك بنجاح")}
+            </span>
           </span>
           <h1 className="font-display text-display-lg text-dark-teal text-balance">
-            {ui.t("خصمك صار جاهز")}
+            {ui.demo ? ui.t("قسيمة تجريبية") : ui.t("خصمك صار جاهز")}
           </h1>
           <p className="font-body text-title-lg text-cocoa">
-            {ui.t("احكي رقم هاتفك للكاشير واستمتع بخصمك.")}
+            {ui.demo
+              ? ui.t("نسخة تجريبية • القسيمة غير قابلة للصرف")
+              : ui.t("احكي رقم هاتفك للكاشير واستمتع بخصمك.")}
           </p>
         </section>
         <section className="rounded-3xl bg-dark-teal text-pure-white border-4 border-gold overflow-hidden">
@@ -96,7 +100,7 @@ export default function CouponScreen({ ui }: { ui: ScreenUI }) {
               </span>
             </div>
             <span className="px-4 py-1.5 rounded-full bg-dark-teal text-pure-white font-label text-label-sm">
-              {ui.t("متاح للاستخدام اليوم")}
+              {ui.demo ? ui.t("قسيمة تجريبية") : ui.t("متاح للاستخدام اليوم")}
             </span>
           </div>
           <div className="p-12 flex flex-col items-center text-center gap-8">
@@ -132,19 +136,21 @@ export default function CouponScreen({ ui }: { ui: ScreenUI }) {
                 </p>
               </div>
             </div>
-            <div className="w-full rounded-2xl bg-pure-white/10 p-6 flex items-center gap-4 text-right">
-              <Icon
-                name="point_of_sale"
-                className="text-headline-md text-gold shrink-0"
-              />
-              <p className="font-body text-body-lg text-ivory">
-                {ui.t("عند الدفع، اذكر رقم هاتفك أو رمز القسيمة")}{" "}
-                <span className="font-bold text-pure-white" dir="ltr">
-                  {ui.value("coupon-code")}
-                </span>{" "}
-                {ui.t("للكاشير لتطبيق الخصم فوراً.")}
-              </p>
-            </div>
+            {!ui.demo && (
+              <div className="w-full rounded-2xl bg-pure-white/10 p-6 flex items-center gap-4 text-right">
+                <Icon
+                  name="point_of_sale"
+                  className="text-headline-md text-gold shrink-0"
+                />
+                <p className="font-body text-body-lg text-ivory">
+                  {ui.t("عند الدفع، اذكر رقم هاتفك أو رمز القسيمة")}{" "}
+                  <span className="font-bold text-pure-white" dir="ltr">
+                    {ui.value("coupon-code")}
+                  </span>{" "}
+                  {ui.t("للكاشير لتطبيق الخصم فوراً.")}
+                </p>
+              </div>
+            )}
           </div>
         </section>
         <section className="flex flex-col items-center gap-4 pb-2">

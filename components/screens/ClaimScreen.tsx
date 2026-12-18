@@ -90,10 +90,12 @@ export default function ClaimScreen({ ui }: { ui: ScreenUI }) {
         <section className="rounded-3xl bg-deep-teal text-pure-white p-8 flex items-center justify-between gap-6 border border-gold/50">
           <div>
             <h1 className="font-display text-headline-lg text-pure-white">
-              {ui.t("خصمك جاهز!")}
+              {ui.demo ? ui.t("قسيمة تجريبية") : ui.t("خصمك جاهز!")}
             </h1>
             <p className="font-body text-body-lg text-ivory mt-1">
-              {ui.t("سجّل اسمك ورقم هاتفك، واستخدم خصمك عند الكاشير.")}
+              {ui.demo
+                ? ui.t("استخدم بيانات تجريبية. لن تُرسل إلى الخادم.")
+                : ui.t("سجّل اسمك ورقم هاتفك، واستخدم خصمك عند الكاشير.")}
             </p>
           </div>
           <div className="px-7 py-4 rounded-2xl bg-gold text-dark-teal text-center shrink-0">
@@ -139,22 +141,28 @@ export default function ClaimScreen({ ui }: { ui: ScreenUI }) {
             <div className="flex items-center gap-2.5 text-cocoa">
               <Icon name="lock" className="text-title-md text-deep-teal" />
               <span className="font-body text-body-md">
-                {ui.t(
-                  "نستخدم رقمك للتحقق من الخصم عند الكاشير فقط، ونمسح بياناتك من الشاشة بعد إنهاء التجربة.",
-                )}
+                {ui.demo
+                  ? ui.t("نسخة تجريبية • القسيمة غير قابلة للصرف")
+                  : ui.t(
+                      "نستخدم رقمك للتحقق من الخصم عند الكاشير فقط، ونمسح بياناتك من الشاشة بعد إنهاء التجربة.",
+                    )}
               </span>
             </div>
           </div>
-          <label className="flex items-center gap-3 cursor-pointer pt-1">
-            <input
-              type="checkbox"
-              className="w-6 h-6 rounded-sm border-deep-teal/40 text-deep-teal focus:ring-0"
-              {...ui.input("consent")}
-            />
-            <span className="font-body text-body-md text-dark-teal">
-              {ui.t("أوافق اختيارياً على استلام عروض سارد الموسمية عبر الرسائل")}
-            </span>
-          </label>
+          {!ui.demo && (
+            <label className="flex items-center gap-3 cursor-pointer pt-1">
+              <input
+                type="checkbox"
+                className="w-6 h-6 rounded-sm border-deep-teal/40 text-deep-teal focus:ring-0"
+                {...ui.input("consent")}
+              />
+              <span className="font-body text-body-md text-dark-teal">
+                {ui.t(
+                  "أوافق اختيارياً على استلام عروض سارد الموسمية عبر الرسائل",
+                )}
+              </span>
+            </label>
+          )}
         </section>
         {ui.slot("keyboard")}
         <button
@@ -165,7 +173,7 @@ export default function ClaimScreen({ ui }: { ui: ScreenUI }) {
           disabled={ui.disabled("claim")}
         >
           <Icon name="verified" className="text-headline-md" />
-          <span>{ui.t("استلم الخصم")}</span>
+          <span>{ui.demo ? ui.t("معاينة القسيمة") : ui.t("استلم الخصم")}</span>
         </button>
       </main>
     </div>
